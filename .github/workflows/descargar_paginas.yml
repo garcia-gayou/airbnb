@@ -1,0 +1,30 @@
+# Descarga las páginas de AirROI desde los servidores de GitHub y las guarda en el repositorio.
+# Se corre a mano desde la pestaña "Actions" -> "Descargar páginas de AirROI" -> "Run workflow",
+# o automáticamente cuando cambia la lista de ciudades o el script de descarga.
+name: Descargar páginas de AirROI
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - data/raw/mercados.csv
+      - scripts/01_descargar_paginas.py
+permissions:
+  contents: write
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python scripts/01_descargar_paginas.py
+      - name: Guardar las páginas en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/html
+          git commit -m "Descarga de páginas de AirROI ($(date -u +%F))" || echo "Sin cambios"
+          git pull --rebase
+          git push

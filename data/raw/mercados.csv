@@ -1,0 +1,19 @@
+ciudad,estado,grupo,url
+Ciudad de México,Ciudad de México,sede,https://www.airroi.com/airbnb-data/mexico/mexico-city/mexico-city
+Guadalajara,Jalisco,sede,https://www.airroi.com/airbnb-data/mexico/jalisco/guadalajara
+Monterrey,Nuevo León,sede,https://www.airroi.com/airbnb-data/mexico/nuevo-león/monterrey
+Aguascalientes,Aguascalientes,control,https://www.airroi.com/airbnb-data/mexico/aguascalientes/aguascalientes-city
+Campeche,Campeche,control,https://www.airroi.com/airbnb-data/mexico/campeche/campeche-city
+Chihuahua,Chihuahua,control,https://www.airroi.com/airbnb-data/mexico/chihuahua/chihuahua-city
+Ciudad Juárez,Chihuahua,control,https://www.airroi.com/airbnb-data/mexico/chihuahua/ciudad-juárez
+Colima,Colima,control,https://www.airroi.com/airbnb-data/mexico/colima/colima-city
+Hermosillo,Sonora,control,https://www.airroi.com/airbnb-data/mexico/sonora/hermosillo
+León,Guanajuato,control,https://www.airroi.com/airbnb-data/mexico/guanajuato/león
+Mérida,Yucatán,control,https://www.airroi.com/airbnb-data/mexico/yucatán/mérida
+Morelia,Michoacán,control,https://www.airroi.com/airbnb-data/mexico/michoacán/morelia
+Oaxaca,Oaxaca,control,https://www.airroi.com/airbnb-data/mexico/oaxaca/oaxaca-city
+Puebla,Puebla,control,https://www.airroi.com/airbnb-data/mexico/puebla/puebla-city
+Querétaro,Querétaro,control,https://www.airroi.com/airbnb-data/mexico/querétaro/querétaro
+San Luis Potosí,San Luis Potosí,control,https://www.airroi.com/airbnb-data/mexico/san-luis-potosí/san-luis-potosí-city
+Tijuana,Baja California,control,https://www.airroi.com/airbnb-data/mexico/baja-california/tijuana
+Tuxtla Gutiérrez,Chiapas,control,https://www.airroi.com/airbnb-data/mexico/chiapas/tuxtla-gutiérrez
