@@ -1,9 +1,6 @@
 """Paso 1: descarga las páginas públicas de AirROI y las guarda tal cual (HTML).
 
-Descarga:
-  - la lista de los 100 mercados de Airbnb más grandes de México
-    (https://www.airroi.com/airbnb-data/mexico), como evidencia de dónde salen las ciudades;
-  - la página de cada ciudad listada en data/raw/mercados.csv (3 sedes + 15 controles).
+Descarga la página de cada ciudad listada en data/raw/mercados.csv (3 sedes + 15 controles).
 
 Salida:
   data/raw/html/AAAA-MM-DD/*.html          una página por archivo, sin modificar
@@ -27,7 +24,6 @@ from urllib.parse import quote, urlsplit, urlunsplit
 import requests
 
 RAIZ = Path(__file__).resolve().parents[1]
-LISTA_MEXICO = "https://www.airroi.com/airbnb-data/mexico"
 HEADERS = {"User-Agent": "Mozilla/5.0 (proyecto academico ITAM; datos publicos de AirROI)",
            "Accept-Language": "en-US,en;q=0.9"}
 
@@ -37,7 +33,7 @@ def nombre_archivo(url: str) -> str:
     ruta = urlsplit(url).path.replace("/airbnb-data/", "").strip("/")
     ruta = unicodedata.normalize("NFKD", ruta).encode("ascii", "ignore").decode()
     partes = ruta.split("/")
-    return ("__".join(partes[1:]) if len(partes) > 1 else partes[0] + "_lista_mercados") + ".html"
+    return "__".join(partes[1:]) + ".html"
 
 
 def url_segura(url: str) -> str:
@@ -52,7 +48,7 @@ def main():
     destino.mkdir(parents=True, exist_ok=True)
 
     with open(RAIZ / "data" / "raw" / "mercados.csv", encoding="utf-8") as f:
-        urls = [LISTA_MEXICO] + [r["url"] for r in csv.DictReader(f)]
+        urls = [r["url"] for r in csv.DictReader(f)]
 
     filas, errores = [], 0
     for url in urls:

@@ -12,7 +12,6 @@ Entrada : data/raw/html/<fecha>/*.html   (de 01_descargar_paginas.py; por omisi�
           data/raw/mercados.csv
 Salida  : data/processed/airroi_panel.csv              base final: ciudad x mes
           data/processed/validacion_extraccion.csv     error de calibración por ciudad y variable
-          data/processed/mercados_mexico_top100.csv    lista de los 100 mercados de México (evidencia)
 
 Uso: python scripts/02_extraer_datos.py [AAAA-MM-DD]
 """
@@ -110,23 +109,6 @@ def procesar_ciudad(ruta, info):
     return df, valid
 
 
-def lista_mexico(ruta):
-    soup = BeautifulSoup(ruta.read_text(encoding="utf-8"), "html.parser")
-    for t in soup.find_all("table"):
-        enc = [c.get_text(" ", strip=True) for c in t.find("tr").find_all(["th", "td"])]
-        if "Listings" in enc and any("Market" in e for e in enc):
-            filas = []
-            for tr in t.find_all("tr")[1:]:
-                c = tr.find_all(["th", "td"])
-                a = c[1].find("a")
-                filas.append(dict(posicion=int(c[0].get_text(strip=True)), mercado=a.get_text(" ", strip=True),
-                                  url="https://www.airroi.com" + a["href"],
-                                  ingreso_anual_mxn=numero(c[2].get_text()), ocupacion_pct=numero(c[3].get_text()),
-                                  adr_mxn=numero(c[4].get_text()), anuncios=int(numero(c[-1].get_text()))))
-            return pd.DataFrame(filas)
-    raise ValueError("No se encontró la tabla de mercados")
-
-
 def main():
     base = RAIZ / "data" / "raw" / "html"
     fecha = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in base.iterdir() if p.is_dir())[-1]
@@ -148,8 +130,6 @@ def main():
     panel.to_csv(SALIDA / "airroi_panel.csv", index=False, encoding="utf-8")
     valid = pd.DataFrame(valids)
     valid.to_csv(SALIDA / "validacion_extraccion.csv", index=False, encoding="utf-8")
-    top = lista_mexico(carpeta / nombre_archivo("https://www.airroi.com/airbnb-data/mexico"))
-    top.to_csv(SALIDA / "mercados_mexico_top100.csv", index=False, encoding="utf-8")
 
     print(f"Base: {len(panel)} filas = {panel.ciudad.nunique()} ciudades x {panel.mes.nunique()} meses "
           f"({panel.mes.min()} a {panel.mes.max()})")
@@ -158,7 +138,6 @@ def main():
     malos = valid[valid.error_max > valid.unidad_redondeo]
     if len(malos):
         print("\nADVERTENCIA: calibración con error mayor al redondeo:\n", malos.to_string())
-    print(f"Lista de mercados de México: {len(top)} filas")
 
 
 if __name__ == "__main__":

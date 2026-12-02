@@ -14,10 +14,8 @@ interior que usa Banxico como grupo de comparación.
 ### Fuente
 [AirROI](https://www.airroi.com), una empresa de analítica de rentas de corto plazo. AirROI recaba datos
 públicos de Airbnb (anuncios, calendarios de disponibilidad y tarifas). A partir de ellos estima, para
-cada mercado y mes, cuántas noches se reservaron y a qué precio. Publica una página gratuita por mercado:
-
-- Lista de los 100 mercados más grandes de México: <https://www.airroi.com/airbnb-data/mexico>
-- Página de cada ciudad, por ejemplo: <https://www.airroi.com/airbnb-data/mexico/jalisco/guadalajara>
+cada mercado y mes, cuántas noches se reservaron y a qué precio. Publica una página gratuita por mercado,
+por ejemplo: <https://www.airroi.com/airbnb-data/mexico/jalisco/guadalajara>
 
 Las 18 ciudades que usamos y sus ligas están en [`data/raw/mercados.csv`](data/raw/mercados.csv).
 
@@ -46,9 +44,8 @@ dólares con un tipo de cambio fijo de 17.5 MXN/USD.
 AirROI no ofrece un archivo para descargar, así que se guarda cada página web completa y luego se extraen
 los datos de ella:
 
-1. **Descarga** (`scripts/01_descargar_paginas.py`): guarda el HTML de la lista de mercados de México y de
-   las 18 ciudades en `data/raw/html/<fecha de descarga>/`, sin modificarlo, junto con un `manifiesto.csv`
-   (URL, hora, estatus y hash SHA-256 de cada página). La descarga corre en GitHub Actions
+1. **Descarga** (`scripts/01_descargar_paginas.py`): guarda el HTML de las 18 ciudades en
+   `data/raw/html/<fecha de descarga>/`, sin modificarlo, junto con un `manifiesto.csv` (URL, hora, estatus y hash SHA-256 de cada página). La descarga corre en GitHub Actions
    (`.github/workflows/descargar_paginas.yml`), así que cualquiera puede repetirla desde la pestaña *Actions*.
 2. **Extracción** (`scripts/02_extraer_datos.py`): lee los HTML y arma la base `data/processed/airroi_panel.csv`.
    - Los **últimos 12 meses** (oct-2025 a sep-2026) se toman de la **tabla** de cada página.
@@ -72,8 +69,7 @@ de nuevo, los meses disponibles cambian. Por eso el análisis usa los HTML guard
 │   │   └── html/<fecha>/            páginas de AirROI tal como se descargaron + manifiesto.csv
 │   └── processed/
 │       ├── airroi_panel.csv         BASE FINAL: ciudad × mes
-│       ├── validacion_extraccion.csv
-│       └── mercados_mexico_top100.csv   lista de los 100 mercados de México (evidencia de la fuente)
+│       └── validacion_extraccion.csv    error de la reconstrucción de los meses de las gráficas
 └── scripts/
     ├── 01_descargar_paginas.py
     └── 02_extraer_datos.py
