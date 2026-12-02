@@ -1,22 +1,24 @@
-"""Paso 2: extrae los datos de las páginas HTML guardadas y arma la base ciudad x mes.
+"""Paso 2: extrae el precio por noche de las páginas HTML guardadas y arma la base ciudad x mes.
 
 Qué trae cada página de ciudad en AirROI:
-  - Una TABLA con los últimos 12 meses: ingreso por anuncio, ocupación, precio por noche (ADR), RevPAR.
-  - GRÁFICAS de 24 meses de esas mismas variables. Los valores no vienen escritos, pero cada
-    gráfica es un SVG cuyos puntos son coordenadas. La coordenada vertical es una función lineal
-    del valor, así que la calibramos con los 12 meses que sí están en la tabla (regresión lineal)
-    y con ella recuperamos los 12 meses anteriores. El error de la calibración se reporta en
-    data/processed/validacion_extraccion.csv (es del tamaño del redondeo de la tabla).
+  - Una TABLA con los últimos 12 meses (oct-2025 a sep-2026), que incluye el precio promedio por
+    noche reservada (ADR).
+  - Una GRÁFICA del ADR de 24 meses (oct-2024 a sep-2026). Los valores no vienen escritos con
+    precisión, pero la gráfica es un SVG: su línea es una lista de coordenadas dentro del HTML, y
+    la altura de cada punto es una función lineal del precio. Calibramos esa función con los 12
+    meses que sí están en la tabla (regresión lineal) y con ella recuperamos los 12 meses anteriores.
+    El error de la calibración se guarda en data/processed/validacion_extraccion.csv (menos de 1 peso).
 
 Entrada : data/raw/html/<fecha>/*.html   (de 01_descargar_paginas.py; por omisión la fecha más reciente)
           data/raw/mercados.csv
-Salida  : data/processed/airroi_panel.csv              base final: ciudad x mes
-          data/processed/validacion_extraccion.csv     error de calibración por ciudad y variable
+Salida  : data/processed/airroi_panel.csv            base final: ciudad x mes
+          data/processed/validacion_extraccion.csv   error de la calibración por ciudad
 
 Uso: python scripts/02_extraer_datos.py [AAAA-MM-DD]
 """
 import re
 import sys
+from importlib import import_module
 from pathlib import Path
 
 import numpy as np
@@ -24,120 +26,85 @@ import pandas as pd
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from importlib import import_module
 nombre_archivo = import_module("01_descargar_paginas").nombre_archivo
 
 RAIZ = Path(__file__).resolve().parents[1]
 SALIDA = RAIZ / "data" / "processed"
-
-# variable -> (texto que identifica su gráfica, columna en la tabla, unidad de redondeo)
-VARIABLES = {
-    "adr_mxn":           (r"Average nightly rate \(ADR\), by month,", "Avg. Nightly Rate", 1),
-    "ocupacion_pct":     (r"Share of open nights booked, by month,", "Occupancy", 0.1),
-    "ingreso_mxn":       (r"Average revenue per active listing, by month,", "Avg. Revenue", 1),
-    "revpar_mxn":        (r"Revenue per open night \(RevPAR\), by month,", "RevPAR", 1),
-}
+TITULO_GRAFICA = r"Average nightly rate \(ADR\), by month,"
 MESES_EN = r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})"
 
 
-def numero(texto):
-    """'MX$1,224' -> 1224.0 ; '43.6%' -> 43.6"""
-    return float(re.sub(r"[^\d.\-]", "", texto))
-
-
 def leer_tabla(soup):
+    """Precio por noche de la tabla mensual: Serie indexada por mes."""
     for t in soup.find_all("table"):
         enc = [c.get_text(" ", strip=True) for c in t.find("tr").find_all(["th", "td"])]
         if enc and enc[0] == "Month" and "Avg. Nightly Rate" in enc:
-            filas = []
+            col = enc.index("Avg. Nightly Rate")
+            meses, precios = [], []
             for tr in t.find_all("tr")[1:]:
                 celdas = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
-                filas.append(dict(zip(enc, celdas)))
-            df = pd.DataFrame(filas)
-            df.index = pd.PeriodIndex(pd.to_datetime(df["Month"], format="%b %Y"), freq="M")
-            return df
+                meses.append(pd.Period(pd.to_datetime(celdas[0], format="%b %Y"), freq="M"))
+                precios.append(float(re.sub(r"[^\d.]", "", celdas[col])))   # 'MX$1,224' -> 1224
+            return pd.Series(precios, index=meses)
     raise ValueError("No se encontró la tabla mensual")
 
 
-def leer_graficas(soup):
-    """Devuelve {variable: Serie con la coordenada vertical de cada mes}."""
-    out = {}
+def leer_grafica(soup):
+    """Altura (coordenada vertical del SVG) de cada mes en la gráfica del precio por noche."""
     for fig in soup.find_all("figure"):
         texto = re.sub(r"\s+", " ", fig.get_text(" "))
-        for var, (patron, _, _) in VARIABLES.items():
-            m = re.search(patron + r" " + MESES_EN + r" to " + MESES_EN, texto)
-            if var in out or not m:
-                continue
-            svg = next(s for s in fig.find_all("svg") if s.get("viewbox", s.get("viewBox")) == "0 0 1000 1000")
-            d = svg.find("path")["d"]
-            assert set(re.findall(r"[A-Za-z]", d)) <= {"M", "L"}, "la gráfica usa curvas, no líneas"
-            y = [float(v) for v in re.findall(r"[ML][-\d.]+,([-\d.]+)", d)]
-            meses = pd.period_range(f"{m.group(1)} {m.group(2)}", f"{m.group(3)} {m.group(4)}", freq="M")
-            assert len(meses) == len(y), f"{var}: {len(meses)} meses vs {len(y)} puntos"
-            out[var] = pd.Series(y, index=meses)
-    return out
+        m = re.search(TITULO_GRAFICA + " " + MESES_EN + " to " + MESES_EN, texto)
+        if not m:
+            continue
+        svg = next(s for s in fig.find_all("svg") if s.get("viewbox", s.get("viewBox")) == "0 0 1000 1000")
+        d = svg.find("path")["d"]                       # 'M0,678.69L43.47,675.57L...'
+        assert set(re.findall(r"[A-Za-z]", d)) <= {"M", "L"}, "la gráfica usa curvas, no líneas rectas"
+        alturas = [float(v) for v in re.findall(r"[ML][-\d.]+,([-\d.]+)", d)]
+        meses = pd.period_range(f"{m.group(1)} {m.group(2)}", f"{m.group(3)} {m.group(4)}", freq="M")
+        assert len(meses) == len(alturas), f"{len(meses)} meses vs {len(alturas)} puntos"
+        return pd.Series(alturas, index=meses)
+    raise ValueError("No se encontró la gráfica del precio por noche")
 
 
 def procesar_ciudad(ruta, info):
     soup = BeautifulSoup(ruta.read_text(encoding="utf-8"), "html.parser")
-    tabla, graficas = leer_tabla(soup), leer_graficas(soup)
-    m = re.search(r"Active Airbnb listings\s*([\d,]+)", soup.get_text(" "))
-    anuncios = int(m.group(1).replace(",", "")) if m else np.nan
-
-    datos, valid = {}, []
-    for var, (_, col, unidad) in VARIABLES.items():
-        obs = tabla[col].map(numero)
-        y = graficas[var]
-        comun = obs.index.intersection(y.index)
-        b, a = np.polyfit(y[comun].values, obs[comun].values, 1)        # valor = a + b * y
-        ajustado = a + b * y
-        error = (ajustado[comun] - obs[comun]).abs().max()
-        valid.append(dict(ciudad=info.ciudad, variable=var, meses_tabla=len(comun), meses_grafica=len(y),
-                          error_max=round(error, 3), unidad_redondeo=unidad,
-                          valor_en_y_1000=round(a + b * 1000, 3)))   # debe ser ~0: el eje empieza en cero
-        serie = (ajustado / unidad).round() * unidad                   # reconstruido, al redondeo de la tabla
-        serie[comun] = obs[comun]                                      # donde hay tabla, se usa la tabla
-        datos[var] = serie
-    df = pd.DataFrame(datos)
-    df["fuente"] = np.where(df.index.isin(tabla.index), "tabla", "grafica")
-    df.index.name = "mes"
-    df = df.reset_index()
-    df.insert(0, "ciudad", info.ciudad)
-    df.insert(1, "estado", info.estado)
-    df.insert(2, "grupo", info.grupo)
-    df["anuncios_activos"] = anuncios
-    return df, valid
+    tabla, altura = leer_tabla(soup), leer_grafica(soup)
+    comun = tabla.index.intersection(altura.index)
+    b, a = np.polyfit(altura[comun].values, tabla[comun].values, 1)   # precio = a + b * altura
+    reconstruido = a + b * altura
+    error = (reconstruido[comun] - tabla[comun]).abs().max()
+    precio = reconstruido.round()                                      # meses viejos: de la gráfica
+    precio[comun] = tabla[comun]                                       # meses con tabla: de la tabla
+    base = pd.DataFrame({"ciudad": info.ciudad, "estado": info.estado, "grupo": info.grupo,
+                         "mes": precio.index.astype(str), "adr_mxn": precio.values.astype(int)})
+    valid = dict(ciudad=info.ciudad, meses_tabla=len(comun), meses_grafica=len(altura),
+                 error_max_mxn=round(error, 2))
+    return base, valid
 
 
 def main():
-    base = RAIZ / "data" / "raw" / "html"
-    fecha = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in base.iterdir() if p.is_dir())[-1]
-    carpeta = base / fecha
+    base_html = RAIZ / "data" / "raw" / "html"
+    fecha = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in base_html.iterdir() if p.is_dir())[-1]
+    carpeta = base_html / fecha
     mercados = pd.read_csv(RAIZ / "data" / "raw" / "mercados.csv")
 
-    paneles, valids = [], []
+    bases, valids = [], []
     for info in mercados.itertuples():
-        df, v = procesar_ciudad(carpeta / nombre_archivo(info.url), info)
-        paneles.append(df)
-        valids += v
-    panel = pd.concat(paneles, ignore_index=True)
-    panel["mes"] = panel["mes"].astype(str)
-    panel["fecha_descarga"] = fecha
-    panel = panel[["ciudad", "estado", "grupo", "mes", "adr_mxn", "ocupacion_pct", "ingreso_mxn", "revpar_mxn",
-                   "anuncios_activos", "fuente", "fecha_descarga"]]
+        b, v = procesar_ciudad(carpeta / nombre_archivo(info.url), info)
+        bases.append(b)
+        valids.append(v)
+    panel = pd.concat(bases, ignore_index=True)
+    valid = pd.DataFrame(valids)
 
     SALIDA.mkdir(parents=True, exist_ok=True)
     panel.to_csv(SALIDA / "airroi_panel.csv", index=False, encoding="utf-8")
-    valid = pd.DataFrame(valids)
     valid.to_csv(SALIDA / "validacion_extraccion.csv", index=False, encoding="utf-8")
 
-    print(f"Base: {len(panel)} filas = {panel.ciudad.nunique()} ciudades x {panel.mes.nunique()} meses "
-          f"({panel.mes.min()} a {panel.mes.max()})")
-    print("Error máximo de calibración por variable (debe ser menor que el redondeo de la tabla):")
-    print(valid.groupby("variable")[["error_max", "unidad_redondeo"]].max().to_string())
-    malos = valid[valid.error_max > valid.unidad_redondeo]
-    if len(malos):
-        print("\nADVERTENCIA: calibración con error mayor al redondeo:\n", malos.to_string())
+    print(f"Páginas de {fecha}: {panel.ciudad.nunique()} ciudades x {panel.mes.nunique()} meses "
+          f"({panel.mes.min()} a {panel.mes.max()}) = {len(panel)} filas")
+    print(f"Error máximo de la reconstrucción: {valid.error_max_mxn.max():.2f} pesos")
+    if valid.error_max_mxn.max() >= 1:
+        print("ADVERTENCIA: la calibración tiene un error de 1 peso o más; revisar la página.")
 
 
 if __name__ == "__main__":

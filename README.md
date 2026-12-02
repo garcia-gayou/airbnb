@@ -19,18 +19,20 @@ por ejemplo: <https://www.airroi.com/airbnb-data/mexico/jalisco/guadalajara>
 
 Las 18 ciudades que usamos y sus ligas están en [`data/raw/mercados.csv`](data/raw/mercados.csv).
 
-### Variables (unidad: ciudad × mes, octubre 2024 a septiembre 2026)
-| Variable | Descripción |
-|---|---|
-| `adr_mxn` | **Precio promedio por noche reservada** (ADR, *average daily rate*), en pesos. Variable principal. |
-| `ocupacion_pct` | Porcentaje de las noches disponibles que se reservaron. |
-| `ingreso_mxn` | Ingreso mensual promedio por anuncio activo, en pesos. |
-| `revpar_mxn` | Ingreso por noche disponible (= ADR × ocupación), en pesos. |
-| `anuncios_activos` | Anuncios activos en el mercado (último año, un solo valor por ciudad). |
-| `fuente` | `tabla` si el valor viene de la tabla de la página; `grafica` si se reconstruyó de la gráfica (ver abajo). |
+### Base final: `data/processed/airroi_panel.csv`
+18 ciudades × 24 meses (octubre 2024 a septiembre 2026) = 432 filas.
 
-AirROI calcula los promedios por anuncio, mes por mes, y reporta los montos en pesos convertidos desde
-dólares con un tipo de cambio fijo de 17.5 MXN/USD.
+| Columna | Descripción |
+|---|---|
+| `ciudad` | Nombre de la ciudad. |
+| `estado` | Entidad federativa. |
+| `grupo` | `sede` (Ciudad de México, Guadalajara, Monterrey) o `control`. |
+| `mes` | Año y mes, formato `AAAA-MM`. |
+| `adr_mxn` | **Precio promedio por noche reservada** en Airbnb (ADR, *average daily rate*), en pesos. |
+
+AirROI calcula el promedio por anuncio, mes por mes, y reporta los montos en pesos convertidos desde
+dólares con un tipo de cambio fijo de 17.5 MXN/USD. Los meses de oct-2025 a sep-2026 vienen de la tabla
+de cada página; los de oct-2024 a sep-2025 se reconstruyen de la gráfica (ver *Cómo se obtuvieron*).
 
 ### Ciudades
 - **Sedes (tratamiento):** Ciudad de México, Guadalajara, Monterrey.
@@ -45,13 +47,14 @@ AirROI no ofrece un archivo para descargar, así que se guarda cada página web 
 los datos de ella:
 
 1. **Descarga** (`scripts/01_descargar_paginas.py`): guarda el HTML de las 18 ciudades en
-   `data/raw/html/<fecha de descarga>/`, sin modificarlo, junto con un `manifiesto.csv` (URL, hora, estatus y hash SHA-256 de cada página). La descarga corre en GitHub Actions
-   (`.github/workflows/descargar_paginas.yml`), así que cualquiera puede repetirla desde la pestaña *Actions*.
+   `data/raw/html/<fecha de descarga>/`, sin modificarlo, junto con un `manifiesto.csv` (URL, hora, estatus y hash SHA-256 de cada
+   página). Las páginas de este repositorio se descargaron el 2 de diciembre de 2026. La descarga corre en
+   GitHub Actions (`.github/workflows/descargar_paginas.yml`), así que cualquiera puede repetirla desde la pestaña *Actions*.
 2. **Extracción** (`scripts/02_extraer_datos.py`): lee los HTML y arma la base `data/processed/airroi_panel.csv`.
    - Los **últimos 12 meses** (oct-2025 a sep-2026) se toman de la **tabla** de cada página.
-   - Los **12 meses anteriores** (oct-2024 a sep-2025) solo aparecen en las **gráficas**. Cada gráfica es una
-     imagen vectorial (SVG) cuyos puntos son coordenadas, y la altura de cada punto es una función lineal del
-     valor. Calibramos esa función con los 12 meses que sí están en la tabla (regresión lineal) y con ella
+   - Los **12 meses anteriores** (oct-2024 a sep-2025) solo aparecen en la **gráfica** del precio por noche.
+     La gráfica es una imagen vectorial (SVG): su línea es una lista de coordenadas escrita en el HTML, y la
+     altura de cada punto es una función lineal del precio. Calibramos esa función con los 12 meses que sí están en la tabla (regresión lineal) y con ella
      recuperamos los meses anteriores. El error de la calibración se guarda en
      `data/processed/validacion_extraccion.csv` y es del tamaño del redondeo de la tabla (menos de 1 peso).
 
@@ -66,10 +69,10 @@ de nuevo, los meses disponibles cambian. Por eso el análisis usa los HTML guard
 ├── data/
 │   ├── raw/
 │   │   ├── mercados.csv             las 18 ciudades: grupo (sede/control) y URL
-│   │   └── html/<fecha>/            páginas de AirROI tal como se descargaron + manifiesto.csv
+│   │   └── html/2026-12-02/         páginas de AirROI tal como se descargaron + manifiesto.csv
 │   └── processed/
 │       ├── airroi_panel.csv         BASE FINAL: ciudad × mes
-│       └── validacion_extraccion.csv    error de la reconstrucción de los meses de las gráficas
+│       └── validacion_extraccion.csv    error de la reconstrucción de los meses de la gráfica, por ciudad
 └── scripts/
     ├── 01_descargar_paginas.py
     └── 02_extraer_datos.py

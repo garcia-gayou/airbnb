@@ -1,73 +1,19 @@
-ciudad,variable,meses_tabla,meses_grafica,error_max,unidad_redondeo,valor_en_y_1000
-Ciudad de México,adr_mxn,12,24,0.446,1.0,-0.362
-Ciudad de México,ocupacion_pct,12,24,0.048,0.1,-0.034
-Ciudad de México,ingreso_mxn,12,24,0.487,1.0,-0.345
-Ciudad de México,revpar_mxn,12,24,0.61,1.0,0.102
-Guadalajara,adr_mxn,12,24,0.414,1.0,-0.308
-Guadalajara,ocupacion_pct,12,24,0.048,0.1,0.008
-Guadalajara,ingreso_mxn,12,24,0.434,1.0,0.301
-Guadalajara,revpar_mxn,12,24,0.566,1.0,-0.113
-Monterrey,adr_mxn,12,24,0.499,1.0,-0.099
-Monterrey,ocupacion_pct,12,24,0.058,0.1,-0.012
-Monterrey,ingreso_mxn,12,24,0.485,1.0,0.053
-Monterrey,revpar_mxn,12,24,0.5,1.0,-0.098
-Aguascalientes,adr_mxn,12,24,0.442,1.0,-0.449
-Aguascalientes,ocupacion_pct,12,24,0.053,0.1,-0.105
-Aguascalientes,ingreso_mxn,12,24,0.451,1.0,0.163
-Aguascalientes,revpar_mxn,12,24,0.535,1.0,-0.284
-Campeche,adr_mxn,12,24,0.474,1.0,-4.467
-Campeche,ocupacion_pct,12,24,0.044,0.1,0.024
-Campeche,ingreso_mxn,12,24,0.334,1.0,0.089
-Campeche,revpar_mxn,12,24,0.382,1.0,-0.872
-Chihuahua,adr_mxn,12,24,0.584,1.0,2.903
-Chihuahua,ocupacion_pct,12,24,0.031,0.1,0.055
-Chihuahua,ingreso_mxn,12,24,0.486,1.0,0.126
-Chihuahua,revpar_mxn,12,24,0.531,1.0,0.326
-Ciudad Juárez,adr_mxn,12,24,0.576,1.0,2.394
-Ciudad Juárez,ocupacion_pct,12,24,0.049,0.1,0.132
-Ciudad Juárez,ingreso_mxn,12,24,0.433,1.0,-1.394
-Ciudad Juárez,revpar_mxn,12,24,0.418,1.0,-0.626
-Colima,adr_mxn,12,24,0.507,1.0,1.256
-Colima,ocupacion_pct,12,24,0.044,0.1,-0.078
-Colima,ingreso_mxn,12,24,0.411,1.0,-0.239
-Colima,revpar_mxn,12,24,0.363,1.0,0.311
-Hermosillo,adr_mxn,12,24,0.396,1.0,-3.233
-Hermosillo,ocupacion_pct,12,24,0.046,0.1,0.117
-Hermosillo,ingreso_mxn,12,24,0.469,1.0,0.059
-Hermosillo,revpar_mxn,12,24,0.618,1.0,-0.064
-León,adr_mxn,12,24,0.467,1.0,2.299
-León,ocupacion_pct,12,24,0.051,0.1,0.158
-León,ingreso_mxn,12,24,0.419,1.0,-0.306
-León,revpar_mxn,12,24,0.552,1.0,0.258
-Mérida,adr_mxn,12,24,0.516,1.0,-2.306
-Mérida,ocupacion_pct,12,24,0.053,0.1,0.101
-Mérida,ingreso_mxn,12,24,0.382,1.0,-0.621
-Mérida,revpar_mxn,12,24,0.416,1.0,-0.483
-Morelia,adr_mxn,12,24,0.462,1.0,0.837
-Morelia,ocupacion_pct,12,24,0.049,0.1,0.048
-Morelia,ingreso_mxn,12,24,0.508,1.0,-1.523
-Morelia,revpar_mxn,12,24,0.623,1.0,-0.829
-Oaxaca,adr_mxn,12,24,0.442,1.0,-0.831
-Oaxaca,ocupacion_pct,12,24,0.043,0.1,-0.096
-Oaxaca,ingreso_mxn,12,24,0.344,1.0,0.071
-Oaxaca,revpar_mxn,12,24,0.387,1.0,0.652
-Puebla,adr_mxn,12,24,0.308,1.0,-0.185
-Puebla,ocupacion_pct,12,24,0.044,0.1,-0.237
-Puebla,ingreso_mxn,12,24,0.435,1.0,0.857
-Puebla,revpar_mxn,12,24,0.466,1.0,-0.008
-Querétaro,adr_mxn,12,24,0.377,1.0,-6.183
-Querétaro,ocupacion_pct,12,24,0.046,0.1,-0.106
-Querétaro,ingreso_mxn,12,24,0.553,1.0,-0.216
-Querétaro,revpar_mxn,12,24,0.41,1.0,-1.174
-San Luis Potosí,adr_mxn,12,24,0.621,1.0,2.077
-San Luis Potosí,ocupacion_pct,12,24,0.058,0.1,-0.109
-San Luis Potosí,ingreso_mxn,12,24,0.62,1.0,-0.375
-San Luis Potosí,revpar_mxn,12,24,0.459,1.0,0.166
-Tijuana,adr_mxn,12,24,0.447,1.0,-5.627
-Tijuana,ocupacion_pct,12,24,0.048,0.1,-0.133
-Tijuana,ingreso_mxn,12,24,0.507,1.0,-0.772
-Tijuana,revpar_mxn,12,24,0.488,1.0,0.208
-Tuxtla Gutiérrez,adr_mxn,12,24,0.623,1.0,-2.018
-Tuxtla Gutiérrez,ocupacion_pct,12,24,0.051,0.1,0.025
-Tuxtla Gutiérrez,ingreso_mxn,12,24,0.598,1.0,0.413
-Tuxtla Gutiérrez,revpar_mxn,12,24,0.549,1.0,-0.21
+ciudad,meses_tabla,meses_grafica,error_max_mxn
+Ciudad de México,12,24,0.45
+Guadalajara,12,24,0.41
+Monterrey,12,24,0.5
+Aguascalientes,12,24,0.44
+Campeche,12,24,0.47
+Chihuahua,12,24,0.58
+Ciudad Juárez,12,24,0.58
+Colima,12,24,0.51
+Hermosillo,12,24,0.4
+León,12,24,0.47
+Mérida,12,24,0.52
+Morelia,12,24,0.46
+Oaxaca,12,24,0.44
+Puebla,12,24,0.31
+Querétaro,12,24,0.38
+San Luis Potosí,12,24,0.62
+Tijuana,12,24,0.45
+Tuxtla Gutiérrez,12,24,0.62
