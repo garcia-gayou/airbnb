@@ -7,7 +7,8 @@ Data Challenge 2026-II · Equipo 4 · *Precios de hospedaje de estancia corta co
 **Estrategia:** diferencia en diferencias mensual. Tratamiento: las 3 sedes. Control: las ciudades del
 interior que usa Banxico como grupo de comparación.
 
-> Este README se irá completando conforme avance el análisis.
+**Reporte:** [`reporte/DataChallenge_Equipo4.pdf`](reporte/DataChallenge_Equipo4.pdf) ·
+**Análisis:** [`notebooks/datachallenge.ipynb`](notebooks/datachallenge.ipynb)
 
 ## Datos
 
@@ -73,15 +74,22 @@ de nuevo, los meses disponibles cambian. Por eso el análisis usa los HTML guard
 │   └── processed/
 │       ├── airroi_panel.csv         BASE FINAL: ciudad × mes
 │       └── validacion_extraccion.csv    error de la reconstrucción de los meses de la gráfica, por ciudad
-└── scripts/
-    ├── 01_descargar_paginas.py
-    └── 02_extraer_datos.py
+├── scripts/
+│   ├── 01_descargar_paginas.py      descarga de las páginas
+│   └── 02_extraer_datos.py          extracción de la base
+├── notebooks/
+│   └── datachallenge.ipynb          análisis: DiD, supuestos, robustez y gráficas del reporte
+└── reporte/
+    └── DataChallenge_Equipo4.pdf    reporte final (5 páginas)
 ```
 
 ## Cómo replicar
 ```bash
 pip install -r requirements.txt
-python scripts/02_extraer_datos.py      # usa los HTML guardados en data/raw/html/
+python scripts/02_extraer_datos.py      # 1) arma la base a partir de los HTML guardados en data/raw/html/
 ```
+2) Abrir `notebooks/datachallenge.ipynb` (en Jupyter o en Google Colab) y correrlo de arriba a abajo.
+La primera celda encuentra sola la carpeta del repositorio (en Colab lo clona) y lee
+`data/processed/airroi_panel.csv`; todas las tablas y gráficas del reporte salen de ese notebook.
 Para volver a descargar las páginas: `python scripts/01_descargar_paginas.py`, o en GitHub
 *Actions → Descargar páginas de AirROI → Run workflow*.
