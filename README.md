@@ -84,12 +84,20 @@ de nuevo, los meses disponibles cambian. Por eso el análisis usa los HTML guard
 ```
 
 ## Cómo replicar
+Todos los comandos se corren **desde la carpeta del repositorio** (después de `cd airbnb`):
 ```bash
+git clone https://github.com/garcia-gayou/airbnb
+cd airbnb
 pip install -r requirements.txt
-python scripts/02_extraer_datos.py      # 1) arma la base a partir de los HTML guardados en data/raw/html/
+python scripts/02_extraer_datos.py                # 1) arma la base a partir de los HTML guardados
+jupyter notebook notebooks/datachallenge.ipynb    # 2) abre el análisis; correrlo de arriba a abajo
 ```
-2) Abrir `notebooks/datachallenge.ipynb` (en Jupyter o en Google Colab) y correrlo de arriba a abajo.
-La primera celda encuentra sola la carpeta del repositorio (en Colab lo clona) y lee
-`data/processed/airroi_panel.csv`; todas las tablas y gráficas del reporte salen de ese notebook.
+En Mac o Linux puede ser necesario escribir `python3` y `pip3` en lugar de `python` y `pip`.
+El paso 1 reproduce exactamente `data/processed/airroi_panel.csv`; el notebook lee esa base y genera
+todas las tablas y gráficas del reporte.
+
+**Sin instalar nada:** en Google Colab, *Archivo → Abrir notebook → GitHub*, buscar `garcia-gayou/airbnb`
+y abrir `notebooks/datachallenge.ipynb`. Su primera celda clona el repositorio y lee la base.
+
 Para volver a descargar las páginas: `python scripts/01_descargar_paginas.py`, o en GitHub
 *Actions → Descargar páginas de AirROI → Run workflow*.
